@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#bfe6f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1e2b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="カラテア参戦">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>衛星とカラテア 参戦記録</title>
+<meta name="description" content="アイドルグループ「衛星とカラテア」の2026年のライブ・イベントに参加・不参加をつけて、自分の出席率を記録できる非公式ファンツールです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@600;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Outfit:wght@200;300;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--pink:#ff7aa6;--pink2:#ffb3c9;--mint:#9be3f5;
+--h1:light-dark(#f2fbff,#174763);--h2:light-dark(#a6dcf3,#0a1e2b);--hink:light-dark(#0a2a3b,#f1f9fd);--hmute:light-dark(#3a6c86,#a6c9dc);--hline:light-dark(rgba(10,42,59,.16),rgba(166,220,243,.22));--hacc:light-dark(#1a7fb0,#8fd6f7);--glass:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.07));
+--band:light-dark(#d9f1fb,#0c2230);
+--bg:light-dark(#eef8fd,#0a1a24);--card:light-dark(#ffffff,#102838);--ink:light-dark(#0a2a3b,#e6f4fb);--mute:light-dark(#587d91,#93b6c8);
+--line:light-dark(#d3e9f3,#1c3a4c);--pinkink:light-dark(#d43c74,#ff96b9);
+--serif:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--num:"Outfit","Helvetica Neue",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:var(--serif);font-weight:900;margin:0}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.15}
+.sub{font-family:var(--num);font-weight:300;font-size:15px;color:var(--mute);margin:4px 0 0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.muted{color:var(--mute);font-size:14px}
+
+/* ---------- hero ---------- */
+#top{background:radial-gradient(120% 140% at 80% 30%,var(--h1) 0%,var(--h2) 75%);color:var(--hink);position:relative;overflow:hidden;padding-block:clamp(36px,5vw,64px)}
+#top .wrap{position:relative}
+#hero{background:linear-gradient(var(--h2),var(--bg));color:var(--hink);padding-bottom:clamp(44px,6vw,88px)}
+#tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+#tabs .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.tabs{display:inline-flex;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.tabs a{min-height:44px;display:inline-flex;align-items:center;padding:0 clamp(16px,3vw,28px);border-radius:999px;text-decoration:none;color:var(--mute);font-weight:700}
+.tabs a[aria-selected=true]{background:light-dark(#1a7fb0,#8fd6f7);color:light-dark(#fff,#0a2a3b)}
+#mini{font-size:14px;color:var(--mute)}#mini b{font:500 20px var(--num);color:var(--pinkink);margin:0 2px}
+.view[hidden]{display:none}
+#art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.kicker{font-family:var(--num);font-weight:300;font-size:16px;color:var(--hacc);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:28px;height:1px;background:var(--hacc)}
+h1{font-size:clamp(36px,5.4vw,64px);line-height:1.05;letter-spacing:.04em}
+h1 small{display:block;font-size:.42em;font-weight:600;margin-top:12px;color:var(--hmute);letter-spacing:.12em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border-top:1px solid var(--hline)}
+.stat{padding:14px 0 0}
+.stat+.stat{padding-left:clamp(12px,2vw,24px);border-left:1px solid var(--hline)}
+.stat b{display:block;font:200 clamp(38px,5vw,56px)/1 var(--num);color:var(--hink)}
+.stat span{font-size:14px;color:var(--hmute)}
+#next{margin-top:26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px 18px;border-radius:20px;background:var(--glass);border:1px solid var(--hline);backdrop-filter:blur(6px)}
+#cd{font:300 15px/1.1 var(--num);color:#3a0a1c;background:var(--pink);border-radius:14px;padding:10px 12px;text-align:center;min-width:64px}
+#cd b{display:block;font-size:28px;font-weight:500}
+#next small{display:block;color:var(--hacc);font-size:13px}
+#nextT{font-weight:500;line-height:1.5}
+#cfg{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-top:18px;font-size:14px;color:var(--hmute)}
+#cfg label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+#since{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--hline);background:var(--glass);color:var(--hink)}
+#kfbox{margin-top:16px}#kfbox>span{display:block;font-size:14px;color:var(--hmute);margin-bottom:8px}
+.kf{display:flex;flex-wrap:wrap;gap:8px}
+.kf button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hline);background:var(--glass);color:var(--hink);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
+.kf button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,transparent);flex:none}
+.kf button.all::before{display:none}
+.kf button[aria-pressed=true]{background:light-dark(#1a7fb0,#8fd6f7);border-color:transparent;color:light-dark(#fff,#0a2a3b)}
+.kf button[aria-pressed=false]{opacity:.7}
+
+.imgbtn{margin-top:14px;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--pink);color:#3a0a1c;font-weight:700;font-size:15px;box-shadow:0 10px 24px -14px rgba(255,122,166,.9)}
+.imgbtn:disabled{opacity:.6;cursor:wait}
+#imgdlg{border:0;border-radius:24px;padding:16px;max-width:min(92vw,440px);width:100%;background:var(--card);color:var(--ink)}
+#imgdlg::backdrop{background:rgba(10,42,59,.55)}
+#imgout{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:14px;background:var(--bg)}
+.dlgrow{display:flex;gap:10px;margin-top:14px}.dlgrow button{flex:1;min-height:48px;border-radius:999px;font-weight:700;border:1px solid var(--line);background:var(--card)}
+.dlgrow #imgsave{background:var(--pink);border-color:var(--pink);color:#3a0a1c}
+#imgdlg p{font-size:13px;color:var(--mute);margin:10px 0 0;text-align:center}
+#kfnote{font-size:13px;color:var(--pinkink);margin-top:8px;min-height:1em}
+.fnote{font-size:13px;color:var(--mute);margin:6px 0 0}
+#ringbox{display:grid;place-items:center}
+#ring{width:min(100%,440px);height:auto;overflow:visible}
+@media(max-width:780px){#hero .wrap{grid-template-columns:minmax(0,1fr)}#ringbox{order:-1}#ring{width:min(80vw,320px)}}
+
+/* ---------- list ---------- */
+#events .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px}
+.exp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.exp button{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.exp button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.exp .imp{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;position:relative}
+.exp .imp svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.exp .imp input{position:absolute;width:1px;height:1px;opacity:0}.exp .imp:focus-within{outline:2px solid var(--pink);outline-offset:3px}
+.cfm{margin:-8px 0 22px;padding:14px 16px;border-radius:16px;background:light-dark(#e2f4fc,#163447);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.cfm[hidden],.cfm [hidden]{display:none}.cfm p{margin:0;font-size:14px;flex:1 1 260px}.cfm div{display:flex;gap:8px}
+.cfm button{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+#csvok{background:var(--pink);border-color:var(--pink);color:#3a0a1c}
+#csvmsg{font-size:13px;color:var(--mute)}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px;padding:10px;border-radius:22px;background:var(--card);border:1px solid var(--line);margin-bottom:28px;box-shadow:0 10px 30px -18px rgba(26,127,176,.35)}
+.tools label{display:grid;gap:2px;font-size:12px;color:var(--mute);padding:4px 10px}
+.tools input,.tools select{border:0;background:transparent;min-height:36px;padding:0;width:100%;font-weight:500;appearance:none;-webkit-appearance:none}
+.tools select{background:no-repeat right 2px center/10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23889' stroke-width='1.5'/%3E%3C/svg%3E");padding-right:16px}
+.tools label+label{border-left:1px solid var(--line)}
+@media(max-width:700px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tools label:first-child{grid-column:1/-1;border-bottom:1px solid var(--line)}.tools label:nth-child(2){border-left:0}}
+.mh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.mh:first-child{margin-top:0}
+.mh h3{margin:0;font:300 clamp(26px,3vw,32px)/1 var(--num)}
+.mh h3 small{font:600 15px var(--serif);margin-left:8px;color:var(--mute)}
+.mh span{font-size:14px;color:var(--mute)}
+.mh span b{color:var(--pinkink);font:500 18px var(--num)}
+#list{display:grid;gap:12px}
+.ev{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:18px;transition:transform .2s,box-shadow .2s}
+.ev:hover{box-shadow:0 14px 30px -20px rgba(26,127,176,.45)}
+.stub{position:relative;display:grid;place-content:center;text-align:center;padding:14px 6px;border-right:2px dashed var(--line);line-height:1}
+.stub::before,.stub::after{content:"";position:absolute;right:-10px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.stub::before{top:-10px;clip-path:inset(50% 0 0 0)}.stub::after{bottom:-10px;clip-path:inset(0 0 50% 0)}
+.stub b{font:200 40px/1 var(--num)}
+.stub small{font-size:13px;color:var(--mute);margin-top:6px}
+.body{padding:14px 18px;display:grid;align-content:center;gap:4px}
+.t{font-weight:700;font-size:16.5px;line-height:1.5}
+.m{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.m a{color:var(--pinkink);text-decoration:none;border-bottom:1px solid currentColor}
+.k{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--ink)}
+.k::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.up{font-size:12px;font-weight:700;color:#0a2a3b;background:var(--mint);border-radius:999px;padding:1px 9px}
+.st{display:flex;align-items:center;padding:12px 16px 12px 0}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.seg button{min-height:40px;min-width:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-weight:700;font-size:14px}
+.seg button[aria-pressed=true].go{background:var(--pink);color:#3a0a1c}
+.seg button[aria-pressed=true].no{background:var(--ink);color:var(--card)}
+.ev.go .stub{background:var(--pink);color:#3a0a1c;border-radius:17px 0 0 17px;border-right-color:rgba(58,10,28,.25)}
+.ev.go .stub small{color:#5a1830}
+.ev.past.no{opacity:.62}
+@media(max-width:640px){.ev{grid-template-columns:70px minmax(0,1fr)}.stub b{font-size:32px}.st{grid-column:2;padding:0 14px 14px 18px}.body{padding-bottom:8px}}
+#more{display:block;margin:22px auto 0;min-height:48px;padding:0 28px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700}
+#more[hidden]{display:none}
+#empty{padding:48px 20px;text-align:center;border:1px dashed var(--line);border-radius:22px}
+
+/* ---------- charts ---------- */
+#charts{background:var(--band);color:var(--ink)}
+#charts .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+@media(max-width:860px){#charts .wrap{grid-template-columns:minmax(0,1fr)}}
+#charts .sub,#charts .muted{color:var(--mute)}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(4px,1vw,10px);align-items:end;height:220px;margin-top:22px}
+.col{display:grid;grid-template-rows:auto 1fr auto;height:100%;text-align:center;gap:6px}
+.col em{font:300 13px var(--num);font-style:normal;color:var(--ink)}
+.col .tr{position:relative;border-radius:10px;background:light-dark(rgba(255,255,255,.7),rgba(143,214,247,.08));overflow:hidden}
+.col .fi{position:absolute;left:0;right:0;bottom:0;border-radius:10px;background:linear-gradient(to top,var(--pink),var(--pink2))}
+.col span{font-size:12px;color:var(--mute)}
+.br{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.5em;gap:12px;align-items:center;margin:14px 0;font-size:14px}
+.br .tr{height:10px;border-radius:999px;background:light-dark(rgba(255,255,255,.75),rgba(143,214,247,.1));overflow:hidden}
+.br .fi{height:100%;border-radius:999px;background:linear-gradient(to right,var(--mint),var(--pink))}
+.br em{font:300 15px var(--num);font-style:normal;text-align:right}
+.br em small{color:var(--mute);font-size:12px;display:block}
+.k2{display:flex;align-items:center;gap:8px}.k2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+footer a{color:var(--pinkink)}
+.bk{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bk button,.bkf{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;display:inline-flex;align-items:center;cursor:pointer}.bkf input{position:absolute;width:1px;height:1px;opacity:0}.bkf:focus-within{outline:2px solid var(--pink);outline-offset:3px}
+footer{background:var(--band);color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-block:28px}
+@media(prefers-reduced-motion:no-preference){#sat{transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}#arc{transition:stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1)}.ev:hover{transform:translateY(-1px)}}
+
+/* ---------- mobile (iPhone etc.) ---------- */
+html{-webkit-text-size-adjust:100%}
+a,button,label{-webkit-tap-highlight-color:transparent}
+.ti{display:none}
+#tabRate{display:none}
+@media(hover:none){.ev:hover{transform:none;box-shadow:none}}
+@media(max-width:700px){
+  body{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  .band{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  #top{padding-top:calc(22px + env(safe-area-inset-top,0px));padding-bottom:22px}
+  .kicker{font-size:13px;margin-bottom:8px}
+  #art{left:auto;right:-24%;width:100%}
+  h1{font-size:clamp(30px,9vw,40px)}h1 small{font-size:15px;margin-top:6px}
+  #tabs{position:fixed;top:auto;bottom:0;left:0;right:0;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);border-bottom:0;background:color-mix(in srgb,var(--card) 88%,transparent)}
+  #tabs .wrap{display:block}
+  #mini{display:none}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:0;border:0;background:transparent;gap:6px}
+  .tabs a{flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:0;border-radius:16px;font-size:12px;position:relative}
+  .tabs a[aria-selected=true]{background:light-dark(#e2f4fc,#163447);color:light-dark(#1a7fb0,#8fd6f7)}
+  .ti{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #tabRate{display:inline;position:absolute;top:6px;left:calc(50% + 12px);font:500 11px/1 var(--num);background:var(--pink);color:#3a0a1c;border-radius:999px;padding:3px 6px}
+  #tabRate:empty{display:none}
+  #events.band{padding-top:22px}
+  #events .head{margin-bottom:14px}#events .head p.muted{display:none}
+  h2{font-size:24px}
+  .tools{border-radius:18px;margin-bottom:18px;padding:6px}
+  .tools label{padding:4px 8px}
+  .mh{margin:24px 0 10px}.mh h3{font-size:24px}
+  #list{gap:10px}
+  .ev{grid-template-columns:62px minmax(0,1fr);border-radius:16px}
+  .ev.go .stub{border-radius:15px 0 0 15px}
+  .stub{grid-row:span 2;padding:12px 4px}.stub b{font-size:30px}.stub small{font-size:12px}
+  .body{padding:12px 14px 6px}
+  .t{font-size:15px;line-height:1.45}
+  .m{font-size:13px;gap:2px 10px}
+  .st{grid-column:2;padding:4px 12px 12px 14px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .seg button{min-height:44px;font-size:14px}
+  #hero.band{padding-top:24px}
+  #hero .wrap{gap:18px}
+  #ring{width:min(74vw,290px)}
+  .stat b{font-size:34px}.stat span{font-size:12px}
+  #next{margin-top:18px;padding:12px 14px;gap:12px}
+  #cd{min-width:56px;padding:8px}#cd b{font-size:24px}
+  #nextT{font-size:14px}
+  .cols{height:170px;gap:3px}.col em{font-size:10px}.col span{font-size:10px}
+  .br{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13px;margin:12px 0}.br .k2{grid-column:1/-1}.br em small{display:inline;margin-left:4px}
+  footer{padding-bottom:28px}
+}
+</style>
+<script src="events.js"></script>
+</head>
+<body>
+
+<header id="top" class="band">
+  <svg id="art" viewBox="0 0 1200 320" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ffffff" stop-opacity=".6"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="pg" cx=".32" cy=".28"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d4f0fb"/><stop offset="1" stop-color="#78c1e3"/></radialGradient>
+      <linearGradient id="pn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fb2ff"/><stop offset="1" stop-color="#3d78dc"/></linearGradient>
+      <linearGradient id="trail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7aa6" stop-opacity="0"/><stop offset="1" stop-color="#ff7aa6" stop-opacity=".85"/></linearGradient>
+      <g id="satS">
+        <rect x="-70" y="-14" width="50" height="28" rx="2" fill="url(#pn)"/><rect x="20" y="-14" width="50" height="28" rx="2" fill="url(#pn)"/>
+        <path d="M-57.5 -14v28M-45 -14v28M-32.5 -14v28M-70 0h50M32.5 -14v28M45 -14v28M57.5 -14v28M20 0h50" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/>
+        <path d="M-20 0h8M12 0h8" stroke="#8fb3c6" stroke-width="3"/>
+        <rect x="-12" y="-16" width="24" height="32" rx="5" fill="#ffffff" stroke="#9cc8e0" stroke-width="1.5"/>
+        <rect x="-12" y="4" width="24" height="12" rx="4" fill="#dcedf5"/>
+        <path d="M0 -16v-5" stroke="#8fb3c6" stroke-width="2"/>
+        <path d="M-11 -22 a11 6 0 0 0 22 0z" fill="#ffffff" stroke="#9cc8e0" stroke-width="1.5"/>
+        <circle cx="0" cy="-29" r="3.2" fill="#ff7aa6"/>
+      </g>
+      <path id="spk" d="M0 -9 C1 -2 2 -1 9 0 C2 1 1 2 0 9 C-1 2 -2 1 -9 0 C-2 -1 -1 -2 0 -9Z"/>
+    </defs>
+    <circle cx="960" cy="150" r="320" fill="url(#glow)"/>
+    <g fill="#ffffff"><circle cx="420" cy="60" r="1.6"/><circle cx="520" cy="240" r="1.2"/><circle cx="640" cy="40" r="1.4"/><circle cx="700" cy="280" r="1"/><circle cx="1150" cy="40" r="1.4"/><circle cx="980" cy="30" r="1.1"/><circle cx="600" cy="160" r="1"/>
+      <use href="#spk" x="560" y="90" opacity=".9"/><use href="#spk" x="1130" y="120" transform="scale(1)" opacity=".8"/><use href="#spk" x="760" y="250" opacity=".7"/></g>
+    <ellipse cx="1040" cy="260" rx="560" ry="130" transform="rotate(-10 1040 260)" fill="none" stroke="#1a7fb0" stroke-opacity=".28" stroke-width="1.5" stroke-dasharray="2 9"/>
+    <ellipse cx="1060" cy="270" rx="380" ry="78" transform="rotate(-10 1060 270)" fill="none" stroke="#1a7fb0" stroke-opacity=".2" stroke-width="1.2"/>
+    <circle cx="1090" cy="300" r="150" fill="url(#pg)"/>
+    <ellipse cx="1090" cy="300" rx="250" ry="44" transform="rotate(-10 1090 300)" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="7"/>
+    <path d="M560 222 C 620 180 700 150 790 128" fill="none" stroke="url(#trail)" stroke-width="3" stroke-linecap="round"/>
+    <g transform="translate(830 118) rotate(-14) scale(1.35)"><use href="#satS"/>
+      <path d="M-9 -38 a13 13 0 0 1 18 0M-15 -45 a21 21 0 0 1 30 0" fill="none" stroke="#ff7aa6" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/></g>
+    <g transform="translate(600 56) rotate(18) scale(.55)" opacity=".75"><use href="#satS"/></g>
+  </svg>
+  <div class="wrap">
+    <p class="kicker">Live log 2026</p>
+    <h1>衛星とカラテア<small>参戦記録</small></h1>
+  </div>
+</header>
+
+<nav id="tabs">
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="画面の切り替え">
+      <a href="#record" role="tab" id="t-record" aria-controls="v-record" aria-selected="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 4-4M8 16h8"/></svg>記録する</a>
+      <a href="#results" role="tab" id="t-results" aria-controls="v-results" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8h-8z"/></svg>結果を見る<span id="tabRate"></span></a>
+    </div>
+    <span id="mini"></span>
+  </div>
+</nav>
+
+<main>
+<div id="v-record" class="view" role="tabpanel" aria-labelledby="t-record">
+<section class="band" id="events">
+  <div class="wrap">
+    <div class="head"><div><h2>現場リスト</h2><p class="sub">Schedule &amp; check-in</p></div><p class="muted" style="margin:0">行った公演に「参加」をつけてください</p><div class="exp"><button type="button" id="csvbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>記録をCSVで書き出す</button><label class="imp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>CSVから読み込む<input type="file" id="csvin" accept=".csv,text/csv"></label><span id="csvmsg" role="status"></span></div></div>
+    <div id="csvconfirm" class="cfm" hidden><p id="csvq"></p><div><button type="button" id="csvok">反映する</button><button type="button" id="csvno">やめる</button></div></div>
+    <div class="tools">
+      <label>検索<input id="q" type="search" placeholder="会場・イベント名"></label>
+      <label>年<select id="fy"><option value="">すべて</option></select></label>
+      <label>種別<select id="fk"><option value="">すべて</option></select></label>
+      <label>表示<select id="fs"><option value="">すべて</option><option value="go">参加</option><option value="no">不参加</option><option value="none">未記録</option><option value="up">これから</option></select></label>
+    </div>
+    <div id="list"></div>
+    <button id="more" hidden></button>
+    <div id="empty" hidden><h2 style="font-size:24px">まだイベントがありません</h2><p class="muted" style="margin:6px 0 0">イベントデータ（events.js）を読み込めませんでした。</p></div>
+  </div>
+</section>
+</div>
+
+<div id="v-results" class="view" role="tabpanel" aria-labelledby="t-results" hidden>
+<section id="hero" class="band">
+  <div class="wrap">
+    <div>
+      <div class="stats">
+        <div class="stat"><b id="sGo">0</b><span>参加した公演</span></div>
+        <div class="stat"><b id="sPast">0</b><span>開催済みの公演</span></div>
+        <div class="stat"><b id="sStreak">0</b><span>連続参加</span></div>
+      </div>
+      <div id="next"><div id="cd"><b>–</b>days</div><div><small>次の現場</small><div id="nextT">読み込み中…</div></div></div>
+      <div id="cfg"><label>集計開始日 <input type="date" id="since"></label></div>
+      <div id="kfbox"><span>集計する種別</span><div class="kf" id="kf" role="group" aria-label="集計する種別"></div><div id="kfnote" role="status"></div></div>
+      <button type="button" id="mkimg" class="imgbtn">結果を画像で保存</button>
+    </div>
+    <div id="ringbox">
+      <svg id="ring" viewBox="-150 -150 300 300" role="img" aria-labelledby="ringLabel">
+        <title id="ringLabel">出席率</title>
+        <defs>
+          <linearGradient id="ag" x1="0" y1="-1" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#ffb3c9"/><stop offset="1" stop-color="#ff7aa6"/></linearGradient>
+          <radialGradient id="planet" cx=".35" cy=".3"><stop offset="0" style="stop-color:light-dark(#ffffff,#1d5674)"/><stop offset="1" style="stop-color:light-dark(#cdeefb,#0b2433)"/></radialGradient>
+        </defs>
+        <ellipse rx="146" ry="44" fill="none" style="stroke:var(--hline)" transform="rotate(-18)"/>
+        <circle r="86" fill="url(#planet)"/>
+        <circle r="104" fill="none" style="stroke:var(--glass)" stroke-width="10"/>
+        <circle id="arc" r="104" fill="none" stroke="url(#ag)" stroke-width="10" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="0 999"/>
+        <circle r="126" fill="none" style="stroke:var(--hacc)" opacity=".5" stroke-width=".8" stroke-dasharray="1 5"/>
+        <g id="sat">
+          <g transform="translate(0,-126)">
+            <circle r="16" fill="#ff7aa6" opacity=".18"/>
+            <rect x="-26" y="-5" width="16" height="10" rx="1.5" fill="#9cc8ff"/><rect x="10" y="-5" width="16" height="10" rx="1.5" fill="#9cc8ff"/>
+            <path d="M-26 0h16M10 0h16M-18 -5v10M18 -5v10" stroke="#e4f0ff" stroke-width=".7"/>
+            <rect x="-8" y="-8" width="16" height="16" rx="3.5" fill="#ffffff" stroke="#9cc8e0" stroke-width=".6"/><rect x="-8" y="1" width="16" height="7" rx="3" fill="#bccfc6"/>
+            <circle cx="0" cy="-11" r="2.6" fill="#ff7aa6"/>
+          </g>
+        </g>
+        <text id="pct" y="14" text-anchor="middle" style="fill:var(--hink)" font-size="58" font-weight="200" font-family="Outfit, sans-serif">–</text>
+        <text y="44" text-anchor="middle" style="fill:var(--hacc)" font-size="13" font-family="Zen Kaku Gothic New, sans-serif">出席率</text>
+      </svg>
+    </div>
+  </div>
+</section>
+<section class="band" id="charts">
+  <div class="wrap">
+    <div><h2>月ごとの出席率</h2><p class="sub">Monthly</p><p class="fnote"></p><div id="byMonth"><p class="muted">開催済みのイベントが入ると表示されます。</p></div></div>
+    <div><h2>種別ごとの出席率</h2><p class="sub">By type</p><p class="fnote"></p><div id="byKind"><p class="muted">開催済みのイベントが入ると表示されます。</p></div></div>
+  </div>
+</section>
+</div>
+</main>
+
+<dialog id="imgdlg" aria-label="結果の画像">
+  <img id="imgout" alt="出席率とグラフをまとめた画像">
+  <div class="dlgrow"><button type="button" id="imgsave">保存・共有</button><button type="button" id="imgclose">閉じる</button></div>
+  <p>iPhoneでは画像を長押しして「"写真"に保存」もできます。</p>
+</dialog>
+
+<footer class="band"><div class="wrap">
+  <p id="saveNote" style="margin:0 0 8px">出席率は、集計開始日から今日までに開催されたイベントのうち「参加」にした割合です。未記録は不参加として数えます。記録はこのブラウザの中にだけ保存されます。</p>
+  <div class="bk"><button id="exp" type="button">バックアップを保存</button><label class="bkf">バックアップから復元<input type="file" id="imp" accept="application/json,.json"></label><span id="bmsg" role="status"></span></div>
+  <p style="margin:12px 0 0">イベント情報は<a href="https://lit.link/karatea" target="_blank" rel="noopener">公式リンクページ</a>と公式スケジュールカレンダーをもとにしています。これはファンが作った非公式ツールで、グループや事務所とは関係ありません。最新情報は公式をご確認ください。</p>
+</div></footer>
+
+<script>
+{
+const KINDS=['ワンマン','単独公演','ツアー','対バン','フェス・サーキット','特典会','リリイベ','配信','その他'];
+const KC={'ワンマン':'#ff7aa6','単独公演':'#f5a35c','ツアー':'#b48cff','対バン':'#5fb8ff','フェス・サーキット':'#5fd6a0','特典会':'#f2c94c','リリイベ':'#3ec7c2','配信':'#8fa9a0','その他':'#b9b9b9'};
+let cfg={since:'',noStream:true},shown=60;
+const sel=()=>{let k=Array.isArray(cfg.kinds)?cfg.kinds:KINDS.filter(k=>!(k==='配信'&&cfg.noStream!==false));
+  if(k.includes('特典会・リリイベ'))k=KINDS.filter(x=>x==='特典会'||x==='リリイベ'||k.includes(x));
+  if(k.includes('定期公演'))k=KINDS.filter(x=>x==='単独公演'||k.includes(x));return k.filter(x=>KINDS.includes(x))};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const counted=e=>e.date<=today&&(!cfg.since||e.date>=cfg.since)&&sel().includes(e.kind||'その他');
+const WD='日月火水木金土';
+const toD=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+const wday=d=>WD[toD(d).getDay()];
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+let events=[];
+const msg=t=>$('saveNote').textContent=t;
+
+$('fk').innerHTML='<option value="">すべて</option>'+KINDS.map(k=>`<option>${k}</option>`).join('');
+
+/* ---------- storage (this browser only) ---------- */
+const SK='ekc-status-v1',CK='ekc-cfg-v1';
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+let st=load(SK,{});
+function saveSt(){try{localStorage.setItem(SK,JSON.stringify(st))}catch{msg('このブラウザでは記録を保存できません。')}}
+function put(ev){if(ev.status)st[ev.id]=ev.status;else delete st[ev.id];saveSt();events=events.map(e=>e.id===ev.id?ev:e);render()}
+function hydrate(){events=(window.EVENTS||[]).map(e=>({...e,status:st[e.id]||''}))}
+
+/* ---------- render ---------- */
+function stats(){
+  const past=events.filter(counted).sort((a,b)=>a.date<b.date?1:-1);
+  const go=past.filter(e=>e.status==='go').length;
+  let streak=0;for(const e of past){if(e.status==='go')streak++;else break}
+  const rate=past.length?go/past.length:null;
+  $('sGo').textContent=go;$('sPast').textContent=past.length;$('sStreak').textContent=streak;
+  $('mini').innerHTML=rate==null?'':`出席率<b>${Math.round(rate*100)}%</b>（${go}/${past.length}）`;
+  $('tabRate').textContent=rate==null?'':Math.round(rate*100)+'%';
+  $('pct').textContent=rate==null?'–':Math.round(rate*100)+'%';
+  const C=2*Math.PI*104;$('arc').setAttribute('stroke-dasharray',`${(rate||0)*C} ${C}`);
+  $('sat').setAttribute('transform',`rotate(${(rate||0)*360})`);
+  const nx=events.filter(e=>e.date>=today).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1)[0];
+  if(nx){const days=Math.round((toD(nx.date)-toD(today))/864e5);
+    $('cd').innerHTML=days===0?'<b>今日</b>':`<b>${days}</b>${days===1?'day':'days'}`;
+    $('nextT').textContent=`${nx.date.slice(5).replace('-','/')}（${wday(nx.date)}）${nx.title}${nx.venue?' ／ '+nx.venue:''}`;
+  }else{$('cd').innerHTML='<b>–</b>days';$('nextT').textContent='予定はまだありません'}
+  months(group(past,e=>e.date.slice(0,7)).sort((a,b)=>a.k<b.k?-1:1).slice(-12));
+  kinds(group(past,e=>e.kind||'その他').sort((a,b)=>b.n-a.n));
+}
+function group(arr,f){const m={};for(const e of arr){const k=f(e);(m[k]||(m[k]={k,n:0,g:0})).n++;if(e.status==='go')m[k].g++}return Object.values(m)}
+const none='<p class="muted">開催済みのイベントが入ると表示されます。</p>';
+function months(rows){
+  $('byMonth').innerHTML=rows.length?`<div class="cols">${rows.map(r=>{const p=Math.round(r.g/r.n*100);return `<div class="col" title="${r.g}/${r.n}"><em>${p}%</em><div class="tr"><div class="fi" style="height:${p}%"></div></div><span>${+r.k.slice(5)}月</span></div>`}).join('')}</div>`:none;
+}
+function kinds(rows){
+  $('byKind').innerHTML=rows.length?rows.map(r=>{const p=Math.round(r.g/r.n*100);return `<div class="br"><span class="k2" style="--c:${KC[r.k]||'#bbb'}">${esc(r.k)}</span><div class="tr"><div class="fi" style="width:${p}%"></div></div><em>${p}%<small>${r.g}/${r.n}</small></em></div>`}).join(''):none;
+}
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),y=$('fy').value,k=$('fk').value,s=$('fs').value;
+  return events.filter(e=>(!q||(e.title+' '+e.venue+' '+(e.memo||'')).toLowerCase().includes(q))&&(!y||e.date.startsWith(y))&&(!k||e.kind===k)
+    &&(!s||(s==='up'?e.date>=today:s==='none'?!e.status:e.status===s)))
+   .sort((a,b)=>{const ua=a.date>=today,ub=b.date>=today;if(ua!==ub)return ua?-1:1;return ua?(a.date<b.date?-1:1):(a.date<b.date?1:-1)});
+}
+function card(e){
+  const past=e.date<=today,u=safeUrl(e.url),k=e.kind||'その他';
+  return `<div class="ev ${past?'past':''} ${e.status||''}" data-id="${esc(e.id)}">
+    <div class="stub"><b>${+e.date.slice(8)}</b><small>${wday(e.date)}${e.time?' · '+esc(e.time):''}</small></div>
+    <div class="body"><div class="t">${esc(e.title)}</div>
+      <div class="m"><span class="k" style="--c:${KC[k]||'#bbb'}">${esc(k)}</span>${e.venue?`<span>${esc(e.venue)}</span>`:''}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">詳細</a>`:''}${past?'':'<span class="up">これから</span>'}</div>
+      ${e.memo?`<div class="m">${esc(e.memo)}</div>`:''}</div>
+    <div class="st"><div class="seg"><button class="go" data-a="go" aria-pressed="${e.status==='go'}">${past?'参加':'行く'}</button><button class="no" data-a="no" aria-pressed="${e.status==='no'}">${past?'不参加':'行かない'}</button></div></div></div>`;
+}
+function render(){
+  const ys=[...new Set(events.map(e=>e.date.slice(0,4)))].sort().reverse(),cur=$('fy').value;
+  $('fy').innerHTML='<option value="">すべて</option>'+ys.map(y=>`<option${y===cur?' selected':''}>${esc(y)}</option>`).join('');
+  const rows=filtered(),vis=rows.slice(0,shown);
+  $('empty').hidden=events.length>0;
+  $('more').hidden=rows.length<=shown;$('more').textContent=`もっと見る（残り${rows.length-shown}件）`;
+  const mstat={};for(const e of rows){const m=e.date>=today?'up':e.date.slice(0,7);(mstat[m]||(mstat[m]={n:0,g:0})).n++;if(e.status==='go')mstat[m].g++}
+  let html='',last='';
+  for(const e of vis){
+    const m=e.date>=today?'up':e.date.slice(0,7);
+    if(m!==last){last=m;const s=mstat[m];
+      html+=m==='up'?`<div class="mh"><h3>Upcoming<small>これからの現場</small></h3><span>${s.n}件 ・ 行く <b>${s.g}</b></span></div>`
+        :`<div class="mh"><h3>${esc(m.replace('-','.'))}<small>${+m.slice(5)}月</small></h3><span>参加 <b>${s.g}</b> / ${s.n}</span></div>`}
+    html+=card(e);
+  }
+  $('list').innerHTML=html||(events.length?'<p class="muted">条件に合うイベントはありません。</p>':'');
+  stats();
+}
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const id=b.closest('.ev')?.dataset.id,ev=events.find(x=>x.id===id);if(!ev)return;
+  const a=b.dataset.a;
+  if(a==='go'||a==='no')put({...ev,status:ev.status===a?'':a});
+});
+['q','fy','fk','fs'].forEach(i=>$(i).addEventListener('input',()=>{shown=60;render()}));
+$('more').onclick=()=>{shown+=100;render()};
+function route(){const v=location.hash==='#results'?'results':'record';
+  for(const n of['record','results']){$('v-'+n).hidden=n!==v;$('t-'+n).setAttribute('aria-selected',n===v)}}
+const mob=matchMedia('(max-width:700px)');
+addEventListener('hashchange',()=>{route();scrollTo({top:mob.matches?0:Math.min(scrollY,$('tabs').offsetTop)})});route();
+function chips(){const k=sel(),all=k.length===KINDS.length;
+  $('kf').innerHTML=`<button type="button" class="all" data-k="*" aria-pressed="${all}">すべて</button>`+KINDS.map(x=>`<button type="button" data-k="${x}" style="--c:${KC[x]}" aria-pressed="${k.includes(x)}">${x}</button>`).join('');
+  $('kfnote').textContent=k.length?'':'種別を1つ以上選んでください。';
+document.querySelectorAll('.fnote').forEach(n=>n.textContent=all?'':'集計対象: '+k.join('、'));}
+function applyCfg(){$('since').value=cfg.since||'';chips();render()}
+function saveCfg(){cfg={...cfg,since:$('since').value};chips();render();
+  try{localStorage.setItem(CK,JSON.stringify(cfg))}catch{}}
+$('since').addEventListener('change',saveCfg);
+$('kf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.k;let k=sel().slice();
+  if(x==='*')k=KINDS.slice();else k=k.includes(x)?k.filter(y=>y!==x):KINDS.filter(y=>y===x||k.includes(y));
+  cfg={...cfg,kinds:k};saveCfg()});
+
+/* ---------- image export ---------- */
+async function fontsReady(){
+  const t='衛星とカラテア参戦記録出席率月ごとの種別ごとの集計参加した公演開催済み連続すべて0123456789%/:・、〜年月日'+KINDS.join('');
+  try{await Promise.race([Promise.all([document.fonts.load('900 80px "Zen Old Mincho"',t),document.fonts.load('600 40px "Zen Old Mincho"',t),document.fonts.load('500 30px "Zen Kaku Gothic New"',t),document.fonts.load('700 30px "Zen Kaku Gothic New"',t),document.fonts.load('200 100px "Outfit"','0123456789%'),document.fonts.load('300 30px "Outfit"','Live log 2026')]),new Promise(r=>setTimeout(r,2500))])}catch{}
+}
+function rr(x,c,X,Y,W,H,R){c.beginPath();c.moveTo(X+R,Y);c.arcTo(X+W,Y,X+W,Y+H,R);c.arcTo(X+W,Y+H,X,Y+H,R);c.arcTo(X,Y+H,X,Y,R);c.arcTo(X,Y,X+W,Y,R);c.closePath()}
+async function makeImage(){
+  await fontsReady();
+  const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const INK='#0a2a3b',MUTE='#4d7387',ACC='#1a7fb0',PINK='#ff7aa6',GOTH='"Zen Kaku Gothic New","Hiragino Sans",sans-serif',MIN='"Zen Old Mincho","Hiragino Mincho ProN",serif',NUM='"Outfit","Helvetica Neue",sans-serif';
+  // sky
+  let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bfe6f7');g.addColorStop(.45,'#e6f6fd');g.addColorStop(1,'#f4fbff');c.fillStyle=g;c.fillRect(0,0,W,H);
+  g=c.createRadialGradient(820,330,20,820,330,520);g.addColorStop(0,'rgba(255,255,255,.8)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  // satellite motif
+  c.save();
+  c.fillStyle='#fff';[[140,420],[520,80],[620,380],[980,90],[200,800],[1010,780],[460,180]].forEach(([x,y],i)=>{c.globalAlpha=.9;c.beginPath();c.arc(x,y,i%2?2.2:3,0,7);c.fill()});
+  const spark=(x,y,r)=>{c.beginPath();c.moveTo(x,y-r);c.quadraticCurveTo(x+r*.15,y-r*.15,x+r,y);c.quadraticCurveTo(x+r*.15,y+r*.15,x,y+r);c.quadraticCurveTo(x-r*.15,y+r*.15,x-r,y);c.quadraticCurveTo(x-r*.15,y-r*.15,x,y-r);c.fill()};
+  spark(560,230,14);spark(1000,560,11);spark(90,520,10);
+  c.globalAlpha=1;c.lineWidth=2;c.strokeStyle='rgba(26,127,176,.3)';c.setLineDash([3,12]);
+  c.beginPath();c.ellipse(930,250,420,110,-.18,0,7);c.stroke();c.setLineDash([]);
+  g=c.createRadialGradient(890,200,10,930,250,130);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#d4f0fb');g.addColorStop(1,'#78c1e3');c.fillStyle=g;c.beginPath();c.arc(960,250,120,0,7);c.fill();
+  c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=7;c.beginPath();c.ellipse(960,250,200,36,-.18,0,7);c.stroke();
+  c.translate(720,120);c.rotate(-.25);
+  g=c.createLinearGradient(-70,-14,70,14);g.addColorStop(0,'#7fb2ff');g.addColorStop(1,'#3d78dc');c.fillStyle=g;
+  rr(0,c,-80,-16,56,32,3);c.fill();rr(0,c,24,-16,56,32,3);c.fill();
+  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.2;[-66,-52,-38,38,52,66].forEach(x=>{c.beginPath();c.moveTo(x,-16);c.lineTo(x,16);c.stroke()});c.beginPath();c.moveTo(-80,0);c.lineTo(-24,0);c.moveTo(24,0);c.lineTo(80,0);c.stroke();
+  c.strokeStyle='#8fb3c6';c.lineWidth=3;c.beginPath();c.moveTo(-24,0);c.lineTo(-14,0);c.moveTo(14,0);c.lineTo(24,0);c.stroke();
+  c.fillStyle='#fff';c.strokeStyle='#9cc8e0';c.lineWidth=2;rr(0,c,-14,-18,28,36,6);c.fill();c.stroke();c.fillStyle='#dcedf5';rr(0,c,-14,5,28,13,5);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.ellipse(0,-25,13,6,0,0,Math.PI);c.fill();c.stroke();
+  c.fillStyle=PINK;c.beginPath();c.arc(0,-33,4,0,7);c.fill();
+  c.strokeStyle='rgba(255,122,166,.75)';c.lineWidth=2.5;c.lineCap='round';c.beginPath();c.arc(0,-33,14,-2.5,-.64);c.stroke();c.beginPath();c.arc(0,-33,24,-2.5,-.64);c.stroke();
+  c.restore();
+  // header
+  c.fillStyle=ACC;c.font=`300 30px ${NUM}`;c.fillText('Live log 2026',72,118);c.fillRect(72,140,44,2);
+  c.fillStyle=INK;c.font=`900 92px ${MIN}`;c.fillText('衛星とカラテア',66,250);
+  c.fillStyle=MUTE;c.font=`600 40px ${MIN}`;c.fillText('参戦記録',72,312);
+  // data
+  const past=events.filter(counted).sort((a,b)=>a.date<b.date?1:-1),go=past.filter(e=>e.status==='go').length;
+  let streak=0;for(const e of past){if(e.status==='go')streak++;else break}
+  const rate=past.length?go/past.length:null;
+  // ring
+  const cx=310,cy=560,R=172;
+  c.beginPath();c.arc(cx,cy,R,0,7);c.lineWidth=26;c.strokeStyle='rgba(255,255,255,.85)';c.stroke();
+  g=c.createRadialGradient(cx-60,cy-70,10,cx,cy,R-24);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#cdeefb');c.fillStyle=g;c.beginPath();c.arc(cx,cy,R-26,0,7);c.fill();
+  if(rate){g=c.createLinearGradient(cx,cy-R,cx,cy+R);g.addColorStop(0,'#ffb3c9');g.addColorStop(1,PINK);c.strokeStyle=g;c.lineCap='round';c.beginPath();c.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+rate*Math.PI*2);c.stroke();
+    const a=-Math.PI/2+rate*Math.PI*2,sx=cx+Math.cos(a)*(R+46),sy=cy+Math.sin(a)*(R+46);
+    c.save();c.translate(sx,sy);c.rotate(a+Math.PI/2);c.fillStyle='#9cc8ff';rr(0,c,-46,-9,30,18,3);c.fill();rr(0,c,16,-9,30,18,3);c.fill();c.fillStyle='#fff';c.strokeStyle='#9cc8e0';c.lineWidth=2;rr(0,c,-15,-15,30,30,7);c.fill();c.stroke();c.fillStyle=PINK;c.beginPath();c.arc(0,-21,5,0,7);c.fill();c.restore()}
+  c.textAlign='center';c.fillStyle=INK;c.font=`200 116px ${NUM}`;c.fillText(rate==null?'–':Math.round(rate*100)+'%',cx,cy+34);
+  c.fillStyle=ACC;c.font=`500 30px ${GOTH}`;c.fillText('出席率',cx,cy+86);c.textAlign='left';
+  // stats
+  [[go,'参加した公演'],[past.length,'開催済みの公演'],[streak,'連続参加']].forEach(([v,l],i)=>{const y=440+i*140;
+    c.fillStyle='rgba(10,42,59,.14)';c.fillRect(640,y-78,370,2);
+    c.fillStyle=INK;c.font=`200 92px ${NUM}`;c.fillText(String(v),640,y+6);c.fillStyle=MUTE;c.font=`500 28px ${GOTH}`;c.fillText(l,644,y+48)});
+  // filter line
+  const k=sel(),fmt=d=>d.replace(/-/g,'/');
+  const first=past.length?past[past.length-1].date:'';const from=cfg.since||first;
+  c.fillStyle=MUTE;c.font=`500 27px ${GOTH}`;
+  const lines=[`集計期間：${from?fmt(from):'–'} 〜 ${fmt(today)}`,`種別：${k.length===KINDS.length?'すべて':k.join('、')}`];
+  let y=840;for(const ln of lines){let s='';for(const ch of ln){if(c.measureText(s+ch).width>936){c.fillText(s,72,y);y+=40;s='　'+ch}else s+=ch}c.fillText(s,72,y);y+=42}
+  // monthly
+  y=Math.max(y+44,960);c.fillStyle=INK;c.font=`900 46px ${MIN}`;c.fillText('月ごとの出席率',72,y);
+  const ms=group(past,e=>e.date.slice(0,7)).sort((a,b)=>a.k<b.k?-1:1).slice(-12);
+  const top=y+50,bh=200,n=Math.max(ms.length,1),gap=12,bw=(936-gap*(n-1))/n;
+  ms.forEach((m,i)=>{const x=72+i*(bw+gap),p=m.g/m.n;
+    c.fillStyle='rgba(255,255,255,.9)';rr(0,c,x,top+34,bw,bh,14);c.fill();
+    if(p>0){g=c.createLinearGradient(0,top+34+bh*(1-p),0,top+34+bh);g.addColorStop(0,'#ffb3c9');g.addColorStop(1,PINK);c.fillStyle=g;rr(0,c,x,top+34+bh*(1-p),bw,bh*p,14);c.fill()}
+    c.textAlign='center';c.fillStyle=INK;c.font=`300 ${n>9?22:26}px ${NUM}`;c.fillText(Math.round(p*100)+'%',x+bw/2,top+22);
+    c.fillStyle=MUTE;c.font=`500 ${n>9?22:26}px ${GOTH}`;c.fillText(+m.k.slice(5)+'月',x+bw/2,top+34+bh+38);c.textAlign='left'});
+  if(!ms.length){c.fillStyle=MUTE;c.font=`500 28px ${GOTH}`;c.fillText('開催済みのイベントがありません',72,top+60)}
+  // kinds
+  y=top+34+bh+116;c.fillStyle=INK;c.font=`900 46px ${MIN}`;c.fillText('種別ごとの出席率',72,y);
+  const ks=group(past,e=>e.kind||'その他').sort((a,b)=>b.n-a.n);y+=70;
+  const rowH=Math.min(56,(H-120-y)/Math.max(ks.length,1));
+  ks.forEach(r=>{const p=r.g/r.n;
+    c.fillStyle=KC[r.k]||'#bbb';c.beginPath();c.arc(84,y-9,8,0,7);c.fill();
+    c.fillStyle=INK;c.font=`500 28px ${GOTH}`;c.fillText(r.k,104,y);
+    c.fillStyle='rgba(255,255,255,.95)';rr(0,c,400,y-22,440,16,8);c.fill();
+    if(p>0){g=c.createLinearGradient(400,0,840,0);g.addColorStop(0,'#9be3f5');g.addColorStop(1,PINK);c.fillStyle=g;rr(0,c,400,y-22,Math.max(16,440*p),16,8);c.fill()}
+    c.textAlign='right';c.fillStyle=INK;c.font=`300 30px ${NUM}`;c.fillText(Math.round(p*100)+'%',940,y);c.fillStyle=MUTE;c.font=`300 22px ${NUM}`;c.fillText(`${r.g}/${r.n}`,1008,y);c.textAlign='left';
+    y+=rowH});
+  // footer
+  c.fillStyle=MUTE;c.font=`500 24px ${GOTH}`;c.fillText(`${fmt(today)} 時点 ・ 衛星とカラテア 参戦記録（非公式ファンツール）`,72,H-56);
+  return new Promise(r=>cv.toBlob(r,'image/png'));
+}
+let imgBlob=null,imgUrl='';
+$('mkimg').onclick=async()=>{const b=$('mkimg');b.disabled=true;b.textContent='画像を作成中…';
+  try{imgBlob=await makeImage();if(imgUrl)URL.revokeObjectURL(imgUrl);imgUrl=URL.createObjectURL(imgBlob);$('imgout').src=imgUrl;$('imgdlg').showModal()}
+  catch{$('kfnote').textContent='画像を作れませんでした。'}finally{b.disabled=false;b.textContent='結果を画像で保存'}};
+$('imgsave').onclick=async()=>{if(!imgBlob)return;const name=`karatea-attendance-${today}.png`,f=new File([imgBlob],name,{type:'image/png'});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=imgUrl;a.download=name;a.click()};
+$('imgclose').onclick=()=>$('imgdlg').close();
+$('imgdlg').addEventListener('click',e=>{if(e.target===$('imgdlg'))$('imgdlg').close()});
+
+/* ---------- CSV export ---------- */
+function toCSV(){
+  const q=v=>{v=String(v??'');return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const head=['日付','曜日','開演','イベント名','会場','種別','参加','集計対象','詳細URL','ID'];
+  const rows=events.slice().sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1).map(e=>[e.date,wday(e.date),e.time||'',e.title,e.venue||'',e.kind||'その他',
+    e.date>today?(e.status==='go'?'行く':e.status==='no'?'行かない':'未定'):(e.status==='go'?'参加':e.status==='no'?'不参加':'未記録'),counted(e)?'○':'',e.url||'',e.id]);
+  return '\uFEFF'+[head,...rows].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n';
+}
+const csvName=()=>`karatea-attendance-${today}.csv`;
+$('csvbtn').onclick=()=>{const b=new Blob([toCSV()],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=csvName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('csvmsg').textContent='書き出しました。'};
+
+/* ---------- CSV import ---------- */
+function parseCSV(t){t=t.replace(/^﻿/,'');const rows=[];let r=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){r.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}
+  if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
+const STV={'参加':'go','行く':'go','不参加':'no','行かない':'no','未記録':'','未定':'','':''};
+let pending=null;
+$('csvin').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('csvmsg');
+  try{const rows=parseCSV(await f.text()),h=(rows.shift()||[]).map(x=>x.trim());
+    const iD=h.indexOf('日付'),iT=h.indexOf('イベント名'),iS=h.indexOf('参加'),iI=h.indexOf('ID');
+    if(iD<0||iS<0||(iT<0&&iI<0))throw 0;
+    const byId=new Map(events.map(x=>[x.id,x])),byKey=new Map(events.map(x=>[x.date+'|'+x.title.trim(),x]));
+    const ch=[];let miss=0,bad=0;
+    for(const r of rows){const ev=(iI>=0&&byId.get((r[iI]||'').trim()))||byKey.get((r[iD]||'').trim()+'|'+(r[iT]||'').trim());
+      if(!ev){miss++;continue}const v=(r[iS]||'').trim();if(!(v in STV)){bad++;continue}
+      if((ev.status||'')!==STV[v])ch.push([ev.id,STV[v]])}
+    pending=ch;const go=ch.filter(x=>x[1]==='go').length,no=ch.filter(x=>x[1]==='no').length,cl=ch.length-go-no;
+    const extra=(miss?` 一致するイベントが見つからない行が${miss}件あります。`:'')+(bad?` 参加欄が読めない行が${bad}件あります。`:'');
+    $('csvq').textContent=ch.length?`${ch.length}件の記録が変わります（参加・行く ${go}件、不参加・行かない ${no}件、未記録に戻す ${cl}件）。`+extra:'今の記録と同じなので、変わる記録はありません。'+extra;
+    $('csvok').hidden=!ch.length;$('csvconfirm').hidden=false;m.textContent='';
+  }catch{pending=null;$('csvconfirm').hidden=true;m.textContent='このCSVは読み込めませんでした。このページで書き出したCSVを選んでください。'}};
+$('csvno').onclick=()=>{pending=null;$('csvconfirm').hidden=true};
+$('csvok').onclick=()=>{const ch=pending;pending=null;$('csvconfirm').hidden=true;if(!ch)return;
+  for(const[id,s]of ch){if(s)st[id]=s;else delete st[id]}saveSt();hydrate();render();$('csvmsg').textContent=`${ch.length}件を反映しました。`};
+
+/* ---------- backup ---------- */
+$('exp').onclick=()=>{const b=new Blob([JSON.stringify({version:1,status:st,cfg},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`karatea-attendance-${today}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.status!=='object')throw 0;st=d.status;saveSt();if(d.cfg){cfg={...cfg,...d.cfg};try{localStorage.setItem(CK,JSON.stringify(cfg))}catch{}}hydrate();applyCfg();$('bmsg').textContent='バックアップから復元しました。'}catch{$('bmsg').textContent='このファイルは読み込めませんでした。'}e.target.value=''};
+
+/* ---------- boot ---------- */
+cfg={...cfg,...load(CK,{})};hydrate();applyCfg();
+}
+</script>
+</body>
+</html>
